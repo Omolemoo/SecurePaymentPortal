@@ -1,0 +1,36 @@
+﻿version: 2.1
+
+jobs:
+  build:
+    docker:
+      - image: cimg/node:20.10.0
+    steps:
+      - checkout
+      - restore_cache:
+          keys:
+            - v1-dependencies-{{ checksum "backend/package.json" }}
+      - restore_cache:
+          keys:
+            - v1-dependencies-{{ checksum "frontend/package.json" }}
+      - run:
+          name: Install backend dependencies
+          working_dir: backend
+          command: npm ci
+      - run:
+          name: Install frontend dependencies
+          working_dir: frontend
+          command: npm ci
+      - run:
+          name: Backend lint
+          working_dir: backend
+          command: npx eslint .
+      - run:
+          name: Frontend build
+          working_dir: frontend
+          command: npm run build
+
+workflows:
+  version: 2
+  build-workflow:
+    jobs:
+      - build
